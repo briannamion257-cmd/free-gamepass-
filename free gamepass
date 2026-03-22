@@ -1,0 +1,101 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService_upvr = game:GetService("MarketplaceService")
+local LocalPlayer_upvr = game:GetService("Players").LocalPlayer
+local ChooseCharacter_upvr = ReplicatedStorage.RemoteEvents:WaitForChild("ChooseCharacter")
+local Parent = script.Parent
+local MainFrame_upvr = Parent.MainFrame
+local ScrollingFrame_upvr = MainFrame_upvr.ScrollingFrame
+local tbl_upvr_2 = {
+--    PirenaBtn = 1745818971;
+--    AlenaBtn = 1745818971;
+--    AmihanBtn = 1745818971;
+--    DanayaBtn = 1745818971;
+--    MitenaBtn = 1744267328;
+--    CassiopeaBtn = 1744267328;
+--    AganeBtn = 1743464811;
+--    HagornBtn = 1743464811;
+--    GarganBtn = 1745561227;
+}
+local tbl_upvr = {-- : First try: K:0: attempt to index nil with 't'
+
+local function canUseButton_upvr(arg1) -- Line 43, Named "canUseButton"
+    --[[ Upvalues[4]:
+        [1]: tbl_upvr_2 (readonly)
+        [2]: tbl_upvr (readonly)
+        [3]: LocalPlayer_upvr (readonly)
+        [4]: MarketplaceService_upvr (readonly)
+    ]]
+    local var16 = tbl_upvr_2[arg1]
+    if not var16 then
+        return true
+    end
+    local var17 = tbl_upvr[var16]
+    if not var17 then
+        var17 = {}
+    end
+    if table.find(var17, LocalPlayer_upvr.Name) then
+        return true
+    end
+    local pcall_result1, pcall_result2 = pcall(MarketplaceService_upvr.UserOwnsGamePassAsync, MarketplaceService_upvr, LocalPlayer_upvr.UserId, var16)
+    return pcall_result1 and pcall_result2
+end
+for _, v_upvr in pairs(ScrollingFrame_upvr:GetChildren()) do
+    if v_upvr:IsA("ImageButton") then
+        if not canUseButton_upvr(v_upvr.Name) then
+            v_upvr.ImageColor3 = Color3.fromRGB(150, 150, 150)
+            v_upvr.AutoButtonColor = false
+        end
+        v_upvr.MouseButton1Click:Connect(function() -- Line 63
+            --[[ Upvalues[6]:
+                [1]: canUseButton_upvr (readonly)
+                [2]: v_upvr (readonly)
+                [3]: ChooseCharacter_upvr (readonly)
+                [4]: tbl_upvr_2 (readonly)
+                [5]: MarketplaceService_upvr (readonly)
+                [6]: LocalPlayer_upvr (readonly)
+            ]]
+            if canUseButton_upvr(v_upvr.Name) then
+                ChooseCharacter_upvr:FireServer(v_upvr.Name:gsub("Btn", ""))
+            else
+                local var24 = tbl_upvr_2[v_upvr.Name]
+                if var24 then
+                    MarketplaceService_upvr:PromptGamePassPurchase(LocalPlayer_upvr, var24)
+                end
+            end
+        end)
+    end
+end
+ChooseCharacter_upvr:FireServer("Check")
+local UpdateLogFrame_upvr = Parent:WaitForChild("UpdateLogFrame")
+ChooseCharacter_upvr.OnClientEvent:Connect(function(arg1) -- Line 81
+    --[[ Upvalues[2]:
+        [1]: MainFrame_upvr (readonly)
+        [2]: UpdateLogFrame_upvr (readonly)
+    ]]
+    if arg1 == "Taken" then
+        warn("That character is already taken!")
+    else
+        if arg1 == "AlreadyPicked" then
+            MainFrame_upvr.Visible = false
+            UpdateLogFrame_upvr.Visible = false
+            return
+        end
+        if arg1 == "Success" then
+            MainFrame_upvr.Visible = false
+            UpdateLogFrame_upvr.Visible = false
+            return
+        end
+        if arg1 == "GamepassRequired" then
+            warn("You need the gamepass to select this character!")
+        end
+    end
+end)
+ReplicatedStorage.RemoteEvents:WaitForChild("SlotUpdate").OnClientEvent:Connect(function(arg1, arg2) -- Line 96
+    --[[ Upvalues[1]:
+        [1]: ScrollingFrame_upvr (readonly)
+    ]]
+    local SOME = ScrollingFrame_upvr:FindFirstChild(arg1.."Btn")
+    if SOME and SOME:FindFirstChild("TakenFrame") then
+        SOME.TakenFrame.Visible = arg2
+    end
+end)
